@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Lendas do Vórtice Astral</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { margin: 0; background: black; color: white; font-family: Arial; overflow: hidden; }
+    #ui {
+      position: absolute;
+      bottom: 10px;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+    }
+    button {
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: none;
+    }
+    #text {
+      position: absolute;
+      top: 10px;
+      width: 100%;
+      text-align: center;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="text">Fase 1 — O Despertar Astral</div>
+
+<div id="ui">
+  <button onclick="attack()">👊 Atacar</button>
+  <button onclick="energy()">💥 Energia</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script>
+  let scene = new THREE.Scene();
+  let camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+  let renderer = new THREE.WebGLRenderer();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  let light = new THREE.PointLight(0xffffff, 1);
+  light.position.set(10,10,10);
+  scene.add(light);
+
+  let player = new THREE.Mesh(
+    new THREE.BoxGeometry(),
+    new THREE.MeshStandardMaterial({color: 0x00ffcc})
+  );
+  scene.add(player);
+
+  let enemy = new THREE.Mesh(
+    new THREE.SphereGeometry(0.5),
+    new THREE.MeshStandardMaterial({color: 0xff0000})
+  );
+  enemy.position.x = 2;
+  scene.add(enemy);
+
+  camera.position.z = 5;
+
+  let enemyLife = 3;
+  let score = 0;
+
+  function attack() {
+    enemyLife--;
+    score += 10;
+    checkEnemy();
+  }
+
+  function energy() {
+    enemyLife -= 2;
+    score += 15;
+    checkEnemy();
+  }
+
+  function checkEnemy() {
+    if (enemyLife <= 0) {
+      document.getElementById("text").innerText =
+        "Vitória! Pontuação: " + score + " — Fase concluída!";
+      scene.remove(enemy);
+      localStorage.setItem("pontuacao", score);
+    }
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    player.rotation.y += 0.01;
+    renderer.render(scene, camera);
+  }
+
+  animate();
+</script>
+
+</body>
+</html>
